@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Aporte - Fev 2026</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .card-accent { border-top: 4px solid #3b82f6; }
+        .card-accent-green { border-top: 4px solid #10b981; }
+    </style>
+</head>
+
+<body class="p-4 md:p-10">
+
+<div class="max-w-6xl mx-auto">
+    <header class="mb-10 text-center">
+        <h1 class="text-3xl font-bold text-blue-400">Plano de Aporte Individual</h1>
+        <p class="text-gray-400">Estrutura de Investimentos - Fevereiro/2026</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="glass p-6 rounded-2xl">
+            <label class="block text-sm font-medium mb-2 text-gray-400">
+                Valor Total do Aporte (R$)
+            </label>
+            <input
+                type="number"
+                id="valorAporte"
+                placeholder="Ex: 10000"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3
+                       focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+        </div>
+
+        <div class="glass p-6 rounded-2xl">
+            <label class="block text-sm font-medium mb-2 text-gray-400">
+                Cotação do Dólar (US$)
+            </label>
+            <input
+                type="number"
+                id="cotacaoDolar"
+                value="5.10"
+                step="0.01"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3
+                       focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+        </div>
+    </div>
+
+    <button
+        onclick="calcular()"
+        class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl
+               font-semibold mb-10 transition-colors shadow-lg">
+        CALCULAR DISTRIBUIÇÃO
+    </button>
+
+    <div id="resultados" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- RENDA FIXA -->
+        <div class="glass p-6 rounded-2xl card-accent">
+            <div class="mb-6">
+                <h2 class="text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                    XP - Renda Fixa (30%)
+                </h2>
+                <div id="total-rf" class="text-2xl font-bold text-blue-400">
+                    R$ 0,00
+                </div>
+            </div>
+            <div id="rf-list" class="space-y-3"></div>
+        </div>
+
+        <!-- AÇÕES BRASIL -->
+        <div class="glass p-6 rounded-2xl card-accent">
+            <div class="mb-6">
+                <h2 class="text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                    XP - Ações Brasil (40%)
+                </h2>
+                <div id="total-br" class="text-2xl font-bold text-blue-400">
+                    R$ 0,00
+                </div>
+            </div>
+            <div id="br-list"
+                 class="space-y-2 text-sm border-t border-slate-800 pt-4"></div>
+        </div>
+
+        <!-- INTERNACIONAL -->
+        <div class="glass p-6 rounded-2xl card-accent-green">
+            <div class="mb-6">
+                <h2 class="text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                    Avenue - Internacional (30%)
+                </h2>
+                <div id="total-int-brl"
+                     class="text-2xl font-bold text-emerald-400">
+                    R$ 0,00
+                </div>
+                <div id="total-int-usd"
+                     class="text-sm text-emerald-500/80 font-medium">
+                    US$ 0.00
+                </div>
+            </div>
+            <div id="int-list"
+                 class="space-y-2 text-sm border-t border-slate-800 pt-4"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+function formatarDolar(valor) {
+    return valor.toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD'
+    });
+}
+
+function calcular() {
+    const aporte = parseFloat(document.getElementById('valorAporte').value);
+    const dolar = parseFloat(document.getElementById('cotacaoDolar').value);
+
+    if (!aporte || aporte <= 0) {
+        alert("Por favor, insira um valor de aporte válido.");
+        return;
+    }
+
+    document.getElementById('resultados').classList.remove('hidden');
+
+    // ===== RENDA FIXA =====
+    const rfTotal = aporte * 0.30;
+    document.getElementById('total-rf').innerText = formatarMoeda(rfTotal);
+    document.getElementById('rf-list').innerHTML = `
+        <div class="flex justify-between py-2 border-t border-slate-800">
+            <span class="text-gray-300 italic text-sm">
+                Pós-fixado (100% da categoria)
+            </span>
+        </div>
+    `;
+
+    // ===== AÇÕES BRASIL =====
+    const brTotal = aporte * 0.40;
+    document.getElementById('total-br').innerText = formatarMoeda(brTotal);
+
+    const acoesBR = [
+        { t: 'CSMG3', p: 0.08 },
+        { t: 'AXIA3', p: 0.05 },
+        { t: 'ACIA7', p: 0.05 },
+        { t: 'BBDC4', p: 0.04 },
+        { t: 'INBR32', p: 0.04 },
+        { t: 'CMIG4', p: 0.04 },
+        { t: 'RENT3', p: 0.04 },
+        { t: 'ABEV3', p: 0.03 },
+        { t: 'ROXO34', p: 0.03 }
+    ];
+
+    let brHTML = '';
+    acoesBR.forEach(item => {
+        const valor = aporte * item.p;
+        brHTML += `
+            <div class="flex justify-between py-1 border-b border-slate-800/50">
+                <span class="text-gray-400">
+                    ${item.t}
+                    <small class="text-slate-600">(${item.p * 100}%)</small>
+                </span>
+                <span class="font-medium text-slate-200">
+                    ${formatarMoeda(valor)}
+                </span>
+            </div>
+        `;
+    });
+    document.getElementById('br-list').innerHTML = brHTML;
+
+    // ===== INTERNACIONAL =====
+    const intTotalBRL = aporte * 0.30;
+    const intTotalUSD = intTotalBRL / dolar;
+
+    document.getElementById('total-int-brl').innerText =
+        formatarMoeda(intTotalBRL);
+
+    document.getElementById('total-int-usd').innerText =
+        `Equivale a aprox. ${formatarDolar(intTotalUSD)}`;
+
+    const acoesINT = [
+        { t: 'VOO (S&P 500)', p: 0.08 },
+        { t: 'QQQ (Nasdaq)', p: 0.09 },
+        { t: 'CIBR (Cyber)', p: 0.04 },
+        { t: 'FXI (China)', p: 0.03 },
+        { t: 'AMD', p: 0.03 },
+        { t: 'TTWO / ESPO', p: 0.03 }
+    ];
+
+    let intHTML = '';
+    acoesINT.forEach(item => {
+        const valorBRL = aporte * item.p;
+        const valorUSD = valorBRL / dolar;
+
+        intHTML += `
+            <div class="py-2 border-b border-slate-800/50">
+                <div class="flex justify-between">
+                    <span class="text-gray-400 font-semibold">
+                        ${item.t}
+                        <small class="text-slate-600">${item.p * 100}%</small>
+                    </span>
+                </div>
+                <div class="flex justify-between text-xs mt-1">
+                    <span class="text-slate-500">
+                        ${formatarMoeda(valorBRL)}
+                    </span>
+                    <span class="text-emerald-400 font-medium">
+                        ${formatarDolar(valorUSD)}
+                    </span>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('int-list').innerHTML = intHTML;
+}
+</script>
+
+</body>
+</html>
